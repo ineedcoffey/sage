@@ -1,0 +1,22 @@
+[project]
+name = "sage-agent"
+version = "0.1.0"
+description = "SAGE Agent (M12): runs tests on Windows target machines (running skeleton)"
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+sage-agent = "sage_agent.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["sage_agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
