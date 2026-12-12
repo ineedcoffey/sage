@@ -1,0 +1,10 @@
+# Code owners: a pull request that changes these paths needs the approval of the
+# technical lead (project plan, Section 1.2: critical parts of the system).
+# Paths that are not listed have no code owner; any other member can review them.
+
+/agent/                                           @ineedcoffey
+/core/sage_core/m07_security_platform_connector/  @ineedcoffey
+/core/sage_core/m08_correlation_classification/   @ineedcoffey
+/core/sage_core/m10_masking_report_client/        @ineedcoffey
+/catalog/                                         @ineedcoffey
+/.github/                                         @ineedcoffey
