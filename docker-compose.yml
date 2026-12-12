@@ -1,0 +1,111 @@
+# SAGE running skeleton: start everything with `docker compose up --build`.
+#
+# SAGE Core (SDD 2.2): nginx, core-api, core-worker, core-db (PostgreSQL 16).
+# Reporting Service (SDD 2.7): report-api, report-db (PostgreSQL 16). In production
+# it runs on its own cloud server; here it shares the host for local development.
+#
+# Values come from .env (copy .env.example). The defaults below are only local
+# placeholders; the databases are not published on the host.
+
+x-core-env: &core-env
+  DATABASE_URL: postgresql+psycopg://${CORE_DB_USER:-sage}:${CORE_DB_PASSWORD:-change-me}@core-db:5432/${CORE_DB_NAME:-sage}
+  WORKER_INTERVAL_SECONDS: ${WORKER_INTERVAL_SECONDS:-10}
+
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: core/nginx/Dockerfile
+    ports:
+      - "${CORE_HTTP_PORT:-8080}:80"
+    depends_on:
+      core-api:
+        condition: service_healthy
+    networks: [core]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  core-api:
+    build: ./core
+    environment: *core-env
+    depends_on:
+      core-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [core]
+    mem_limit: 768m
+    restart: unless-stopped
+
+  core-worker:
+    build: ./core
+    command: ["python", "-m", "sage_core.worker"]
+    environment: *core-env
+    depends_on:
+      core-db:
+        condition: service_healthy
+    networks: [core]
+    mem_limit: 768m
+    restart: unless-stopped
+
+  core-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${CORE_DB_USER:-sage}
+      POSTGRES_PASSWORD: ${CORE_DB_PASSWORD:-change-me}
+      POSTGRES_DB: ${CORE_DB_NAME:-sage}
+    volumes:
+      - core-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [core]
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  report-api:
+    build: ./reporting-service
+    environment:
+      DATABASE_URL: postgresql+psycopg://${REPORT_DB_USER:-sage_rs}:${REPORT_DB_PASSWORD:-change-me}@report-db:5432/${REPORT_DB_NAME:-sage_rs}
+      CORS_ORIGINS: ${REPORT_CORS_ORIGINS:-http://localhost:8080}
+    ports:
+      - "${REPORT_HTTP_PORT:-8081}:8000"
+    depends_on:
+      report-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/rs/v1/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [reporting]
+    restart: unless-stopped
+
+  report-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${REPORT_DB_USER:-sage_rs}
+      POSTGRES_PASSWORD: ${REPORT_DB_PASSWORD:-change-me}
+      POSTGRES_DB: ${REPORT_DB_NAME:-sage_rs}
+    volumes:
+      - report-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [reporting]
+    restart: unless-stopped
+
+networks:
+  core:
+  reporting:
+
+volumes:
+  core-db-data:
+  report-db-data:
