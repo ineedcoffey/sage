@@ -7,8 +7,6 @@ WORKDIR /web-ui
 COPY web-ui/package.json web-ui/package-lock.json ./
 RUN npm ci
 COPY web-ui/ ./
-ARG VITE_REPORTING_URL=http://localhost:8081
-ENV VITE_REPORTING_URL=${VITE_REPORTING_URL}
 RUN npm run build
 
 # Stage 2: nginx with the built files
