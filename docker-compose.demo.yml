@@ -1,0 +1,30 @@
+# Demo without the lab: adds a small stand-in for Wazuh and a simulated target machine.
+# docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+#
+# Everything from this file is marked SIMULATED in the web interface and in the report.
+
+services:
+  core-api:
+    environment: &demo
+      COOL_DOWN_SECONDS: 5 # shorter than the 30 s of the SRS, so that a demo stays short
+      WAZUH_URL: http://mock-wazuh:9200
+      WAZUH_USER: sage_reader
+      WAZUH_PASSWORD: demo-only
+
+  core-worker:
+    environment: *demo
+
+  mock-wazuh:
+    build: ./demo/mock-wazuh
+    environment:
+      WAZUH_USER: sage_reader
+      WAZUH_PASSWORD: demo-only
+    networks: [core]
+    restart: unless-stopped
+
+  # Started by hand with a token: docker compose -f ... -f ... run --rm sim-agent --token <TOKEN>
+  sim-agent:
+    build: ./agent
+    entrypoint: ["python", "-m", "sage_agent", "run", "--simulate", "--core", "http://nginx", "--wazuh", "http://mock-wazuh:9200"]
+    networks: [core]
+    profiles: [sim-agent]
