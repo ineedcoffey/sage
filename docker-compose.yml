@@ -1,7 +1,7 @@
-# SAGE running skeleton: start everything with `docker compose up --build`.
+# SAGE MVP: start everything with `docker compose up --build`.
 #
 # SAGE Core (SDD 2.2): nginx, core-api, core-worker, core-db (PostgreSQL 16).
-# Reporting Service (SDD 2.7): report-api, report-db (PostgreSQL 16). In production
+# Reporting Service (SDD 2.7): report-api, report-worker, report-db (PostgreSQL 16). In production
 # it runs on its own cloud server; here it shares the host for local development.
 #
 # Values come from .env (copy .env.example). The defaults below are only local
@@ -9,7 +9,22 @@
 
 x-core-env: &core-env
   DATABASE_URL: postgresql+psycopg://${CORE_DB_USER:-sage}:${CORE_DB_PASSWORD:-change-me}@core-db:5432/${CORE_DB_NAME:-sage}
-  WORKER_INTERVAL_SECONDS: ${WORKER_INTERVAL_SECONDS:-10}
+  COOL_DOWN_SECONDS: ${COOL_DOWN_SECONDS:-30}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  WAZUH_URL: ${WAZUH_URL:-}
+  WAZUH_USER: ${WAZUH_USER:-}
+  WAZUH_PASSWORD: ${WAZUH_PASSWORD:-}
+  WAZUH_CA_FILE: ${WAZUH_CA_FILE:+/run/wazuh-ca.pem}
+  WAZUH_MIN_LEVEL: ${WAZUH_MIN_LEVEL:-3}
+  REPORTING_URL: ${REPORTING_URL:-http://report-api:8000}
+  REPORTING_API_KEY: ${REPORTING_API_KEY:-change-me}
+
+x-report-env: &report-env
+  DATABASE_URL: postgresql+psycopg://${REPORT_DB_USER:-sage_rs}:${REPORT_DB_PASSWORD:-change-me}@report-db:5432/${REPORT_DB_NAME:-sage_rs}
+  REPORTING_API_KEY: ${REPORTING_API_KEY:-change-me}
+  LLM_BASE_URL: ${LLM_BASE_URL:-}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_MODEL: ${LLM_MODEL:-}
 
 services:
   nginx:
@@ -26,7 +41,11 @@ services:
     restart: unless-stopped
 
   core-api:
-    build: ./core
+    build: &core-build
+      context: .
+      dockerfile: core/Dockerfile
+    # Bring the database tables up to date, then start the API.
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn sage_core.main:app --host 0.0.0.0 --port 8000"]
     environment: *core-env
     depends_on:
       core-db:
@@ -41,13 +60,15 @@ services:
     restart: unless-stopped
 
   core-worker:
-    build: ./core
+    build: *core-build
     command: ["python", "-m", "sage_core.worker"]
     environment: *core-env
+    volumes:
+      - ${WAZUH_CA_FILE:-/dev/null}:/run/wazuh-ca.pem:ro
     depends_on:
-      core-db:
+      core-api:
         condition: service_healthy
-    networks: [core]
+    networks: [core, reporting]
     mem_limit: 768m
     restart: unless-stopped
 
@@ -70,9 +91,8 @@ services:
 
   report-api:
     build: ./reporting-service
-    environment:
-      DATABASE_URL: postgresql+psycopg://${REPORT_DB_USER:-sage_rs}:${REPORT_DB_PASSWORD:-change-me}@report-db:5432/${REPORT_DB_NAME:-sage_rs}
-      CORS_ORIGINS: ${REPORT_CORS_ORIGINS:-http://localhost:8080}
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn sage_reporting.main:app --host 0.0.0.0 --port 8000"]
+    environment: *report-env
     ports:
       - "${REPORT_HTTP_PORT:-8081}:8000"
     depends_on:
@@ -83,6 +103,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+    networks: [reporting]
+    restart: unless-stopped
+
+  report-worker:
+    build: ./reporting-service
+    command: ["python", "-m", "sage_reporting.worker"]
+    environment: *report-env
+    depends_on:
+      report-api:
+        condition: service_healthy
     networks: [reporting]
     restart: unless-stopped
 

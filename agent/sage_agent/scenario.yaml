@@ -1,0 +1,82 @@
+# Demo scenario for simulation mode. These events are MADE UP by the team; they are not lab results.
+# The process names and commands follow the Atomic Red Team tests in catalog/tests/.
+# The outcomes are not written here: SAGE calculates them from the events and alerts.
+tests:
+  # The Sysmon configuration of this machine does not record systeminfo.exe -> no trace.
+  66703791-c902-4560-8770-42b8a91f7667:
+    technique_id: T1082
+    cleanup: false
+    seconds: 4
+    exit_code: 0
+    output: "[simulated]\nHost Name:   WIN11-DEMO\nOS Name:     Microsoft Windows 11 Pro\nExit code: 0\n"
+    processes: []
+    other_events: []
+
+  80887bec-5a9b-4efc-a81d-f83eb2eb32ab:
+    technique_id: T1087.001
+    cleanup: false
+    seconds: 3
+    exit_code: 0
+    output: "[simulated]\nUser accounts for \\\\WIN11-DEMO\nAdministrator   demo.user   Guest\nExit code: 0\n"
+    processes:
+      - {id: console, parent: root, image: 'C:\Windows\System32\conhost.exe', command: 'conhost.exe 0x4'}
+      - {id: cmd, parent: root, image: 'C:\Windows\System32\cmd.exe', command: 'cmd.exe /c net user & net localgroup'}
+      - {id: net, parent: cmd, image: 'C:\Windows\System32\net.exe', command: 'net user'}
+      - {id: net1, parent: net, image: 'C:\Windows\System32\net1.exe', command: 'C:\Windows\system32\net1 user'}
+    other_events: []
+
+  # Sysmon records schtasks.exe, but no Wazuh rule reacts to it -> a rule is missing.
+  42f53695-ad4a-4546-abb6-7d837f644a71:
+    technique_id: T1053.005
+    cleanup: true
+    seconds: 2
+    exit_code: 0
+    output: "[simulated]\nSUCCESS: The scheduled task \"spawn\" has successfully been created.\nExit code: 0\n"
+    processes:
+      - {id: cmd, parent: root, image: 'C:\Windows\System32\cmd.exe', command: 'cmd.exe /c SCHTASKS /Create /SC ONCE /TN spawn'}
+      - {id: schtasks, parent: cmd, image: 'C:\Windows\System32\schtasks.exe', command: 'SCHTASKS /Create /SC ONCE /TN spawn /ST 20:10'}
+    other_events: []
+
+  e55be3fd-3521-4610-9d1a-e210e42dcf05:
+    technique_id: T1547.001
+    cleanup: true
+    seconds: 2
+    exit_code: 0
+    output: "[simulated]\nThe operation completed successfully.\nExit code: 0\n"
+    processes:
+      - {id: cmd, parent: root, image: 'C:\Windows\System32\cmd.exe', command: 'cmd.exe /c REG ADD HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'}
+      - {id: reg, parent: cmd, image: 'C:\Windows\System32\reg.exe', command: 'REG ADD HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /V "Atomic Red Team"'}
+    other_events:
+      - channel: Microsoft-Windows-Sysmon/Operational
+        code: 13
+        process: reg
+        data:
+          EventType: SetValue
+          Image: C:\Windows\System32\reg.exe
+          TargetObject: HKU\S-1-5-21\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\Atomic Red Team
+          Details: C:\Path\AtomicRedTeam.exe
+
+  49eb9404-5e0f-4031-a179-b40f7be385e3:
+    technique_id: T1059.001
+    cleanup: false
+    seconds: 3
+    exit_code: 1
+    output: "[simulated]\nThis script contains malicious content and has been blocked by your antivirus software.\nExit code: 1\n"
+    processes:
+      - {id: ps, parent: root, image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', command: 'powershell.exe -Command (test script)'}
+    other_events:
+      - channel: Microsoft-Windows-Windows Defender/Operational
+        code: 1116
+        data:
+          Threat Name: Demo threat (simulated)
+          Severity Name: Severe
+          Process Name: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+          Detection User: LAB\demo.user
+      - channel: Microsoft-Windows-Windows Defender/Operational
+        code: 1117
+        data:
+          Threat Name: Demo threat (simulated)
+          Severity Name: Severe
+          Action Name: Quarantine
+          Process Name: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+          Detection User: LAB\demo.user

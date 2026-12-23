@@ -13,13 +13,23 @@ masked results, explains the gaps in plain language and suggests improvements.
 
 SENG 491–492 Graduation Project, Software Engineering Department, Çankaya University – Group 19.
 
-## Current status (12.12.2026)
+## Current status (23.12.2026)
 
-- Done: literature / market review, Software Requirements Specification (SRS), project plan, and
-  Software Design Description (SDD).
-- Done: **running skeleton** – every component of the SDD exists, starts, and is connected (this repository).
-- Next: the **MVP** for the SENG 491 presentation and demo (28–31.12.2026): one test runs end to end on
-  the school lab, from SAGE Core to the agent, Wazuh, the outcome, and a short report.
+- Done: literature / market review, Software Requirements Specification (SRS 1.0), project plan (1.1),
+  Software Design Description (SDD 1.0), and the running skeleton.
+- Done: **MVP** – the whole workflow with 5 tests: enroll a machine, run the tests, collect evidence, read the
+  alerts, decide the outcome, show the results, write a report. See **[docs/MVP.md](docs/MVP.md)** for what
+  works, what is missing, and what has been tested.
+- **Not tested yet:** the agent on real Windows 11 machines, the connector with a real Wazuh server, and the
+  AI-assisted report with a real language model. So far the whole workflow has run only in **simulation mode**.
+- **Not written yet:** SRS 1.1 and SDD 1.1. The MVP differs from SRS 1.0 and SDD 1.0 in a few points, listed in
+  [docs/MVP.md](docs/MVP.md#differences-from-srs-10-and-sdd-10).
+- Next: run the MVP on the school lab with real Windows 11 machines and a real Wazuh server.
+
+![Results of the demo assessment (simulated machine)](docs/images/results.png)
+
+*Simulation, **not lab results**: no test was executed, and the team made up the events. The 60% detection rate and
+80% visibility rate only show that the software works; they say nothing about a real system.*
 
 ## Architecture
 
@@ -29,61 +39,56 @@ SAGE has four components (SDD Section 2). Modules M1–M13 are described in SDD 
 | --- | --- | --- | --- |
 | SAGE Core | `core/` | `nginx`, `core-api` (FastAPI), `core-worker`, `core-db` (PostgreSQL 16) | M2–M11 in `core/sage_core/` |
 | Web interface | `web-ui/` | React + Vite, served by nginx | M1 |
-| SAGE Agent | `agent/` | Python 3.12 package (later: Windows service, single executable) | M12 |
-| Reporting Service | `reporting-service/` | `report-api` (FastAPI), `report-db` (PostgreSQL 16) | M13 |
+| SAGE Agent | `agent/` | Python 3.12 package for Windows (later: Windows service, single executable) | M12 |
+| Reporting Service | `reporting-service/` | `report-api` (FastAPI), `report-worker`, `report-db` (PostgreSQL 16) | M13 |
 | Security Platform Connector | `core/sage_core/m07_security_platform_connector/` | module of SAGE Core | M7 |
 | Test catalog data | `catalog/` | YAML files from a fixed Atomic Red Team commit | M4 data |
-| Shared code | `common/` | Python package shared by Core and the Reporting Service | – |
-| Documents | `docs/` | SRS, SDD, project plan (PDF) | – |
+| Shared code | `common/` | Still empty | – |
+| Demo | `demo/`, `docker-compose.demo.yml` | Stand-in for Wazuh, end-to-end check | – |
+| Documents | `docs/` | Literature review, SRS, SDD, project plan, running skeleton (PDF), MVP scope, demo video | – |
 
-Endpoints in the skeleton:
-
-| Endpoint | Component | Answer |
-| --- | --- | --- |
-| `GET /api/v1/health` | core-api | `{"status":"ok","database":"ok"}` after a real `SELECT 1` on PostgreSQL (503 if it fails) |
-| `POST /agent/v1/heartbeat` | core-api (M3) | 200 with server time and clock offset; nothing is stored yet |
-| `GET /rs/v1/health` | report-api (M13) | `{"status":"ok","database":"ok"}` from its own database |
-
-core-worker writes `worker alive` to its log every 10 seconds.
+Every component has its own README or a description at the top of each file. The outcome rules, the core of the
+project, are in [`core/sage_core/m08_correlation_classification/rules.py`](core/sage_core/m08_correlation_classification/rules.py).
+The full API is described at `/docs` of core-api when it runs without nginx.
 
 ## How to run
 
-Requirements: Docker Engine with Docker Compose v2 (Docker Desktop on Windows/macOS). For development
-without Docker: Python 3.12 and Node.js 22 or later.
+The only requirement is Docker with Docker Compose v2 (Docker Desktop on Windows/macOS).
+
+### Demo without the lab
 
 ```bash
 git clone https://github.com/ineedcoffey/sage.git
 cd sage
-cp .env.example .env        # optional: change the local passwords
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build --detach
 ```
 
-Then open:
+1. Open http://localhost:8080 and create the Administrator account (password: at least 12 characters).
+2. **Agents > Enroll agent**, copy the second command (simulated machine), and run it in a terminal in this
+   folder. After a few seconds `WIN11-DEMO` is Online.
+3. **Assessments > New assessment**: enter a name, select `WIN11-DEMO`, select the tests, set the alert waiting
+   period to 30 seconds, and start. Five tests take about 4 minutes.
+4. Open a test to see its evidence and alerts, then open the **Report** tab.
 
-| Address | What |
-| --- | --- |
-| http://localhost:8080 | Web UI: "SAGE – running skeleton" with health cards |
-| http://localhost:8080/api/v1/health | core-api health (through nginx) |
-| http://localhost:8081/rs/v1/health | Reporting Service health |
+Stop with `docker compose -f docker-compose.yml -f docker-compose.demo.yml down`
+(add `--volumes` to delete all data).
 
-Send a heartbeat from the agent:
+### With real machines
 
-```bash
-pip install ./agent
-python -m sage_agent heartbeat --core http://localhost:8080
-```
+Only in an isolated lab. Copy `.env.example` to `.env`, enter the address, the read-only account, and the CA file of
+the Wazuh indexer, and start with `docker compose up --build --detach`. Then install the agent on the Windows machines:
+[agent/README.md](agent/README.md).
 
-Stop with `docker compose down` (add `--volumes` to delete the databases).
+For AI-assisted reports, enter `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL`. Without them SAGE writes template reports.
 
-The skeleton uses **plain HTTP**. HTTPS (TLS 1.2+ with a lab certificate authority for SAGE Core and a
-public certificate for the Reporting Service, SDD Section 2) will be added later.
+The MVP uses **plain HTTP**. HTTPS (TLS 1.2+, SDD Section 2) comes in SENG 492.
 
 ### Tests and CI
 
 GitHub Actions runs on every push and pull request: `ruff` and `pytest` for core, reporting-service, and
-agent; `npm ci` and `npm run build` for web-ui; and a **smoke test** that starts everything with Docker
-Compose, checks the health endpoints with `curl`, sends an agent heartbeat, checks the worker log, takes a
-screenshot of the web UI, and stops the stack.
+agent; `npm ci` and `npm run build` for web-ui; and a **smoke test** that starts everything with Docker Compose and
+runs `demo/e2e.py`: it enrolls the simulated machine, runs the five tests, and checks the outcomes, the report, and
+the masking.
 
 ## Roadmap
 
@@ -100,9 +105,15 @@ Milestones of the project plan:
 
 ## Documents
 
-- [Software Requirements Specification (SRS)](docs/SENG491_Group19_SRS.pdf)
-- [Software Design Description (SDD)](docs/SENG491_Group19_SDD.pdf)
-- [Project Plan](docs/SENG491_Group19_ProjectPlan.pdf)
+| Document | Version |
+| --- | --- |
+| [Literature / Market Research](docs/SENG491_Group19_LiteratureReview.pdf) | 2.0 |
+| [Software Requirements Specification (SRS)](docs/SENG491_Group19_SRS.pdf) | 1.0 (1.1 is not written yet) |
+| [Software Design Description (SDD)](docs/SENG491_Group19_SDD.pdf) | 1.0 (1.1 is not written yet) |
+| [Project Plan](docs/SENG491_Group19_ProjectPlan.pdf) | 1.1 |
+| [Running Skeleton](docs/SENG491_Group19_Skeleton.pdf) | 12.12.2026; describes the state before the MVP |
+| [MVP: scope, tests, and limits](docs/MVP.md) | 0.2.0 |
+| [Demo video](docs/demo/SAGE_MVP_demo.mp4) (77 seconds, no sound) | 23.12.2026; simulated machine, not lab results; the waiting time is shown 12x faster |
 
 ## Team
 

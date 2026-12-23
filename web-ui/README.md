@@ -6,12 +6,14 @@ on the server (SEC-03).
 
 - **SDD:** Section 4.1 (low-level design: 5.1); screens: Section 3
 - **Owner (project plan):** Arda Erdem
-- **Main interfaces:** REST API `/api/v1` of SAGE Core
 
-## Running skeleton
-
-One page, "SAGE – running skeleton", with two cards that show the health of core-api
-(`/api/v1/health`) and of the Reporting Service (`/rs/v1/health`). The cards refresh every 5 seconds.
+| File | Job |
+| --- | --- |
+| `App.tsx` | Login state, menu, and which screen is shown (from the part of the address after `#`) |
+| `api.ts` | All calls to SAGE Core and the types of their answers |
+| `ui.tsx` | Badges, cards, messages, time format; `useData` loads and refreshes data |
+| `Login`, `Dashboard`, `Agents`, `Catalog`, `NewAssessment`, `AssessmentPage`, `ExecutionPage` | One file per screen |
+| `Markdown.tsx` | Shows a report as plain text elements; HTML in a report is never run (SEC-09) |
 
 ## Develop
 
@@ -20,5 +22,3 @@ npm ci
 npm run dev     # http://localhost:5173, forwards /api to a core-api on localhost:8000
 npm run build   # type check + production build into dist/
 ```
-
-`VITE_REPORTING_URL` (build time) sets the address of the Reporting Service; default `http://localhost:8081`.

@@ -1,0 +1,10 @@
+test_guid: 80887bec-5a9b-4efc-a81d-f83eb2eb32ab
+technique_id: T1087.001
+name: Enumerate all accounts on Windows (Local)
+description: Enumerate all accounts. Upon execution, multiple enumeration commands will be run and their
+  output displayed in the PowerShell session
+executor: COMMAND_PROMPT
+requires_admin: false
+cleanup_defined: false
+expected_evidence: Sysmon event 1 for net.exe, net1.exe and cmdkey.exe
+est_run_time_s: 5

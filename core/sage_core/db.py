@@ -1,8 +1,10 @@
 """Database access shared by core-api and core-worker (PostgreSQL 16, SDD 2.3)."""
 
+from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.orm import Session
 
 from sage_core.config import DATABASE_URL
 
@@ -14,6 +16,16 @@ def get_engine() -> Engine:
         pool_pre_ping=True,
         connect_args={"connect_timeout": 3},
     )
+
+
+def new_session() -> Session:
+    return Session(get_engine(), expire_on_commit=False)
+
+
+def get_db() -> Iterator[Session]:
+    """FastAPI dependency: one database session per request. Endpoints commit themselves."""
+    with new_session() as db:
+        yield db
 
 
 def database_is_reachable() -> bool:
