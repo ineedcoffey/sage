@@ -45,7 +45,7 @@ SAGE has four components (SDD Section 2). Modules M1–M13 are described in SDD 
 | Test catalog data | `catalog/` | YAML files from a fixed Atomic Red Team commit | M4 data |
 | Shared code | `common/` | Still empty | – |
 | Demo | `demo/`, `docker-compose.demo.yml` | Stand-in for Wazuh, end-to-end check | – |
-| Documents | `docs/` | Literature review, SRS, SDD, project plan, running skeleton (PDF), MVP scope | – |
+| Documents | `docs/` | Literature review, SRS, SDD, project plan, running skeleton (PDF), MVP scope, demo video | – |
 
 Every component has its own README or a description at the top of each file. The outcome rules, the core of the
 project, are in [`core/sage_core/m08_correlation_classification/rules.py`](core/sage_core/m08_correlation_classification/rules.py).
@@ -113,7 +113,7 @@ Milestones of the project plan:
 | [Project Plan](docs/SENG491_Group19_ProjectPlan.pdf) | 1.1 |
 | [Running Skeleton](docs/SENG491_Group19_Skeleton.pdf) | 12.12.2026; describes the state before the MVP |
 | [MVP: scope, tests, and limits](docs/MVP.md) | 0.2.0 |
-| Demo video | Not in the repository yet |
+| [Demo video](docs/demo/SAGE_MVP_demo.mp4) (77 seconds, no sound) | 23.12.2026; simulated machine, not lab results; the waiting time is shown 12x faster |
 
 ## Team
 
