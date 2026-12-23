@@ -7,16 +7,36 @@ Core. It never executes commands that come from the network (DC-03), and it open
 - **SDD:** Section 4.12 (low-level design: 5.12); target machines: Section 2.4
 - **Owners (project plan):** Ali Baran Gündoğan (endpoint part: execution, process tree, evidence,
   cleanup); Ahmet Buğra Kara (communication part: enrollment, polling, retries)
-- **Main interfaces:** `/agent/v1` of SAGE Core; Invoke-AtomicRedTeam; Windows event log API
 
-## Running skeleton
+| File | Job |
+| --- | --- |
+| `service.py` | Main loop: takes a task and runs the steps in order |
+| `core_client.py` | Talks to SAGE Core; repeats failed messages |
+| `runner.py` | Runs a test with Invoke-AtomicTest; timeout; cleanup |
+| `evidence.py` | Reads the event logs; finds the events that belong to the test |
+| `simulation.py`, `scenario.yaml` | Demo without the lab: nothing is executed |
+| `identity.py`, `cli.py` | Stored credentials; command line |
 
-Python 3.12 package with one command that sends a heartbeat to SAGE Core:
+## Install on a lab machine
 
-```bash
-pip install -e ".[dev]"
-python -m sage_agent heartbeat --core http://localhost:8080
+**Only on an isolated lab machine with a snapshot. Never on your own computer.** The tests are safe versions of
+attack techniques, but they change the machine for a short time and trigger security products.
+
+1. Install Python 3.12, Sysmon, and the Wazuh agent.
+2. Copy to `C:\AtomicRedTeam` (the target has no internet): the `atomics` folder of Atomic Red Team at the commit
+   in `catalog/attack.yaml`, and the module `invoke-atomicredteam` 2.1.0. Install its dependency `powershell-yaml`.
+3. In SAGE: Agents > Enroll agent. Then in PowerShell **as Administrator**:
+
+```powershell
+pip install .\agent
+python -m sage_agent run --core http://<SAGE Core>:8080 --token <TOKEN>
 ```
 
-Planned later: enrollment, task polling, Atomic Runner, Evidence Collector, Local Store,
-the Windows service, and the PyInstaller single-file build.
+If the machine has another name in Wazuh, add `--platform-name <name>`. Later starts need no token.
+Stop with Ctrl+C.
+
+## Tests
+
+```bash
+pip install -e ".[dev]" && pytest
+```
