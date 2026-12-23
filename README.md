@@ -15,16 +15,21 @@ SENG 491–492 Graduation Project, Software Engineering Department, Çankaya Uni
 
 ## Current status (23.12.2026)
 
-- Done: literature / market review, Software Requirements Specification (SRS), project plan, and
-  Software Design Description (SDD).
+- Done: literature / market review, Software Requirements Specification (SRS 1.0), project plan (1.1),
+  Software Design Description (SDD 1.0), and the running skeleton.
 - Done: **MVP** – the whole workflow with 5 tests: enroll a machine, run the tests, collect evidence, read the
   alerts, decide the outcome, show the results, write a report. See **[docs/MVP.md](docs/MVP.md)** for what
   works, what is missing, and what has been tested.
+- **Not tested yet:** the agent on real Windows 11 machines, the connector with a real Wazuh server, and the
+  AI-assisted report with a real language model. So far the whole workflow has run only in **simulation mode**.
+- **Not written yet:** SRS 1.1 and SDD 1.1. The MVP differs from SRS 1.0 and SDD 1.0 in a few points, listed in
+  [docs/MVP.md](docs/MVP.md#differences-from-srs-10-and-sdd-10).
 - Next: run the MVP on the school lab with real Windows 11 machines and a real Wazuh server.
 
 ![Results of the demo assessment (simulated machine)](docs/images/results.png)
 
-*Demo scenario with a simulated machine, not lab results.*
+*Simulation, **not lab results**: no test was executed, and the team made up the events. The 60% detection rate and
+80% visibility rate only show that the software works; they say nothing about a real system.*
 
 ## Architecture
 
@@ -40,7 +45,7 @@ SAGE has four components (SDD Section 2). Modules M1–M13 are described in SDD 
 | Test catalog data | `catalog/` | YAML files from a fixed Atomic Red Team commit | M4 data |
 | Shared code | `common/` | Still empty | – |
 | Demo | `demo/`, `docker-compose.demo.yml` | Stand-in for Wazuh, end-to-end check | – |
-| Documents | `docs/` | Literature review, SRS, SDD, project plan (PDF), MVP scope | – |
+| Documents | `docs/` | Literature review, SRS, SDD, project plan, running skeleton (PDF), MVP scope | – |
 
 Every component has its own README or a description at the top of each file. The outcome rules, the core of the
 project, are in [`core/sage_core/m08_correlation_classification/rules.py`](core/sage_core/m08_correlation_classification/rules.py).
@@ -100,10 +105,15 @@ Milestones of the project plan:
 
 ## Documents
 
-- [Literature / Market Research](docs/SENG491_Group19_LiteratureReview.pdf)
-- [Software Requirements Specification (SRS)](docs/SENG491_Group19_SRS.pdf)
-- [Software Design Description (SDD)](docs/SENG491_Group19_SDD.pdf)
-- [Project Plan](docs/SENG491_Group19_ProjectPlan.pdf)
+| Document | Version |
+| --- | --- |
+| [Literature / Market Research](docs/SENG491_Group19_LiteratureReview.pdf) | 2.0 |
+| [Software Requirements Specification (SRS)](docs/SENG491_Group19_SRS.pdf) | 1.0 (1.1 is not written yet) |
+| [Software Design Description (SDD)](docs/SENG491_Group19_SDD.pdf) | 1.0 (1.1 is not written yet) |
+| [Project Plan](docs/SENG491_Group19_ProjectPlan.pdf) | 1.1 |
+| [Running Skeleton](docs/SENG491_Group19_Skeleton.pdf) | 12.12.2026; describes the state before the MVP |
+| [MVP: scope, tests, and limits](docs/MVP.md) | 0.2.0 |
+| Demo video | Not in the repository yet |
 
 ## Team
 
