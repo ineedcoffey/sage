@@ -6,12 +6,14 @@ Writes the AI-assisted report from the **masked** results that SAGE Core sends. 
 - **Owner (project plan):** Zeynep Kara
 - **Main interfaces:** `/rs/v1` REST API; `LLMProvider` interface
 
-## Running skeleton
-
-- `report-api` (FastAPI) with `GET /rs/v1/health`, which checks its own PostgreSQL 16 database.
-- Started by the root `docker compose up --build`; published on http://localhost:8081.
-- Planned later (SDD 2.7): `report-worker` (prompt building, LLM calls, output checks) and an
-  nginx container with TLS. In production this service runs on its own cloud server.
+| File | Job |
+| --- | --- |
+| `main.py` | report-api: receives masked results, returns reports |
+| `worker.py`, `generator.py` | report-worker: writes the reports |
+| `template.py` | Builds the report; all numbers and tables come from here, never from the AI |
+| `llm.py`, `prompts/v1.txt` | Asks the language model (optional) |
+| `validator.py` | Rejects AI text that mentions something that is not in the results |
+| `schemas.py` | The only fields that are accepted; anything else is refused |
 
 ## Develop and test
 

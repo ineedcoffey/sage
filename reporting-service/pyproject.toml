@@ -1,17 +1,19 @@
 [project]
 name = "sage-reporting-service"
-version = "0.1.0"
-description = "SAGE Reporting Service (M13): report-api (running skeleton)"
+version = "0.2.0"
+description = "SAGE Reporting Service (M13): report-api"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "sqlalchemy>=2.0",
     "psycopg[binary]>=3.2",
+    "alembic>=1.13",
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6"]
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -22,3 +24,6 @@ include = ["sage_reporting*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+sage_reporting = ["prompts/*.txt"]
