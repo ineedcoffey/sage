@@ -49,7 +49,7 @@ def list_agents(db: Db, _: CurrentUser) -> list[dict]:
 @user_router.post("/enrollment-tokens", status_code=201)
 def create_enrollment_token(db: Db, user: AdminUser) -> dict:
     """The token is shown once; only its hash is stored (FR-ADM-10)."""
-    token = new_token()
+    token = "sgt_" + new_token()  # without the prefix, a token that starts with "-" looks like an option
     expires_at = now() + timedelta(hours=24)
     db.add(EnrollmentToken(token_hash=sha256(token), created_by=user.user_id, expires_at=expires_at))
     db.commit()
