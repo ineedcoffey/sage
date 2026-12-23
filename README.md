@@ -40,7 +40,7 @@ SAGE has four components (SDD Section 2). Modules M1–M13 are described in SDD 
 | Test catalog data | `catalog/` | YAML files from a fixed Atomic Red Team commit | M4 data |
 | Shared code | `common/` | Still empty | – |
 | Demo | `demo/`, `docker-compose.demo.yml` | Stand-in for Wazuh, end-to-end check | – |
-| Documents | `docs/` | SRS, SDD, project plan (PDF) | – |
+| Documents | `docs/` | Literature review, SRS, SDD, project plan (PDF), MVP scope | – |
 
 Every component has its own README or a description at the top of each file. The outcome rules, the core of the
 project, are in [`core/sage_core/m08_correlation_classification/rules.py`](core/sage_core/m08_correlation_classification/rules.py).
@@ -100,6 +100,7 @@ Milestones of the project plan:
 
 ## Documents
 
+- [Literature / Market Research](docs/SENG491_Group19_LiteratureReview.pdf)
 - [Software Requirements Specification (SRS)](docs/SENG491_Group19_SRS.pdf)
 - [Software Design Description (SDD)](docs/SENG491_Group19_SDD.pdf)
 - [Project Plan](docs/SENG491_Group19_ProjectPlan.pdf)
