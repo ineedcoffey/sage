@@ -1,0 +1,10 @@
+test_guid: e55be3fd-3521-4610-9d1a-e210e42dcf05
+technique_id: T1547.001
+name: Reg Key Run
+description: Run Key Persistence. Upon successful execution, cmd.exe will modify the registry by adding
+  "Atomic Red Team" to the Run key. Output will be via stdout.
+executor: COMMAND_PROMPT
+requires_admin: false
+cleanup_defined: true
+expected_evidence: Sysmon event 1 for reg.exe and event 13 (registry value set) for the Run key
+est_run_time_s: 3

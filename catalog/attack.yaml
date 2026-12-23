@@ -1,0 +1,63 @@
+# ATT&CK names for the catalog (MITRE ATT&CK, enterprise matrix) and the fixed Atomic Red Team commit.
+# Tactics are listed in matrix order. ATT&CK is a trademark of The MITRE Corporation.
+attack_version: '20.1'
+atomic_red_team_commit: a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6
+tactics:
+  TA0043: Reconnaissance
+  TA0042: Resource Development
+  TA0001: Initial Access
+  TA0002: Execution
+  TA0003: Persistence
+  TA0004: Privilege Escalation
+  TA0005: Stealth
+  TA0112: Defense Impairment
+  TA0006: Credential Access
+  TA0007: Discovery
+  TA0008: Lateral Movement
+  TA0009: Collection
+  TA0011: Command and Control
+  TA0010: Exfiltration
+  TA0040: Impact
+techniques:
+  T1053:
+    name: Scheduled Task/Job
+    tactics:
+    - TA0002
+    - TA0003
+    - TA0004
+  T1053.005:
+    name: Scheduled Task
+    tactics:
+    - TA0002
+    - TA0003
+    - TA0004
+  T1059:
+    name: Command and Scripting Interpreter
+    tactics:
+    - TA0002
+  T1059.001:
+    name: PowerShell
+    tactics:
+    - TA0002
+  T1082:
+    name: System Information Discovery
+    tactics:
+    - TA0007
+  T1087:
+    name: Account Discovery
+    tactics:
+    - TA0007
+  T1087.001:
+    name: Local Account
+    tactics:
+    - TA0007
+  T1547:
+    name: Boot or Logon Autostart Execution
+    tactics:
+    - TA0003
+    - TA0004
+  T1547.001:
+    name: Registry Run Keys / Startup Folder
+    tactics:
+    - TA0003
+    - TA0004

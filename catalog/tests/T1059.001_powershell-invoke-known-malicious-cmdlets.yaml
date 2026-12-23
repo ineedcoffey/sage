@@ -1,0 +1,10 @@
+test_guid: 49eb9404-5e0f-4031-a179-b40f7be385e3
+technique_id: T1059.001
+name: PowerShell Invoke Known Malicious Cmdlets
+description: Powershell execution of known Malicious PowerShell Cmdlets
+executor: POWERSHELL
+requires_admin: true
+cleanup_defined: false
+expected_evidence: PowerShell event 4104 (script block); Defender events 1116 and 1117 if Defender blocks
+  the script
+est_run_time_s: 5

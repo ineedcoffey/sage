@@ -1,0 +1,9 @@
+test_guid: 42f53695-ad4a-4546-abb6-7d837f644a71
+technique_id: T1053.005
+name: Scheduled task Local
+description: Upon successful execution, cmd.exe will create a scheduled task to spawn cmd.exe at 20:10.
+executor: COMMAND_PROMPT
+requires_admin: false
+cleanup_defined: true
+expected_evidence: Sysmon event 1 for schtasks.exe; Security event 4698 if object access auditing is on
+est_run_time_s: 5

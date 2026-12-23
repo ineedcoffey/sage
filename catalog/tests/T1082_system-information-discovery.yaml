@@ -1,0 +1,9 @@
+test_guid: 66703791-c902-4560-8770-42b8a91f7667
+technique_id: T1082
+name: System Information Discovery
+description: Identify System Info. Upon execution, system info and time info will be displayed.
+executor: COMMAND_PROMPT
+requires_admin: false
+cleanup_defined: false
+expected_evidence: Sysmon event 1 (process creation) for systeminfo.exe and reg.exe
+est_run_time_s: 20
