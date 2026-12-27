@@ -1,7 +1,7 @@
 # SAGE MVP (SENG 491)
 
-Version 0.2.0, 23.12.2026. This page says what the MVP can do, what it cannot do yet, and where it
-differs from the SRS 1.0 and the SDD 1.0.
+Version 0.2.0, 23.12.2026 (page updated 27.12.2026). This page says what the MVP can do, what it cannot do yet,
+and which design changes of the MVP were added to the SRS 1.1 and the SDD 1.1.
 
 Definition of the MVP (project plan v1.1, Section 3): *SAGE Core sends a test to the agent, the agent runs
 it and collects its evidence, the connector retrieves the Wazuh alerts, an outcome is assigned, and a
@@ -50,12 +50,12 @@ simplified copies of four default Wazuh rules. The outcomes are not written in t
 code calculates them. The web interface and the report mark everything as SIMULATED. Numbers from this
 mode (60% detection rate) are not results of the project.
 
-## Differences from SRS 1.0 and SDD 1.0
+## Changes that came from the MVP
 
-To be updated in SRS 1.1 and SDD 1.1:
+The first versions of the SRS and the SDD (1.0) were different in these points. Versions 1.1 already include them:
 
-1. **The agent's own PowerShell process is not evidence** (SDD 5.12, FR-ANL-15). The SDD says that the process
-   tree starts with the PowerShell process that the agent creates. If its events counted, every test would
+1. **The agent's own PowerShell process is not evidence** (SDD 5.12, FR-ANL-15). In SDD 1.0 the process
+   tree started with the PowerShell process that the agent creates. If its events counted, every test would
    leave a trace and *Not Logged* could never happen. Only its child processes count; `conhost.exe` is left out.
    Exception: Defender events that name PowerShell count, because AMSI blocks scripts inside that process.
 2. **Correlation starts after the cleanup**, not directly after the evidence arrives (SDD 4.3). Then the
