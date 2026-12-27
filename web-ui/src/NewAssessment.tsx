@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api, type Agent, type Assessment, type CatalogTest } from "./api";
 import { Card, Message, Page, Simulated, StatusBadge, useData } from "./ui";
 
-/** MVP: all steps on one page. The four-step wizard of the SDD comes in SENG 492. */
+/** All steps on one page (SDD 1.1, Sections 3.7 and 3.8). */
 export default function NewAssessment() {
   const agents = useData<Agent[]>("/agents", 5000);
   const tests = useData<CatalogTest[]>("/tests");

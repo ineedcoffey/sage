@@ -92,7 +92,7 @@ class Agent(Base):
     agent_version: Mapped[str] = mapped_column(String(20))
     ip_address: Mapped[str | None] = mapped_column(INET)
     status: Mapped[str] = mapped_column(String(10), default="ONLINE")
-    # Not in SDD 1.0: marks an agent that replays the demo scenario instead of running tests.
+    # SDD 6.2.4: marks an agent that replays the demo scenario instead of running tests.
     simulated: Mapped[bool] = mapped_column(Boolean, default=False)
     last_heartbeat_at: Mapped[datetime | None]
     clock_offset_ms: Mapped[int | None] = mapped_column(Integer)
